@@ -1,6 +1,6 @@
 # Personal Workout Plan: Firebase & Gemini AI Integration Plan
 
-This document outlines the step-by-step plan to upgrade the static `personal_workout_plan` web app into an authenticated, AI-powered workout tracker with a cloud backend, while keeping costs near zero.
+This document outlines the step-by-step plan to upgrade the static `personal_workout_plan` web app into an authenticated, AI-powered workout tracker with a cloud backend, while keeping costs near zero. We also plan to rebuild the frontend as a **React app** (installable as a standalone PWA on your phone's home screen).
 
 ---
 
@@ -93,16 +93,21 @@ users/{userId}
      3. Sends Gemini: `memory` + last 3 `workoutLogs` + today's focus + relevant exercises from `exercise_index.json`.
      4. Uses **Structured Outputs (JSON Schema)** so Gemini always returns valid JSON matching `nextPlannedWorkout`.
      5. Saves the result to Firestore and updates `lastAiRequestAt`.
-5. **Update the Frontend (`docs/index.html`):**
+5. **Migrate the Frontend to React (PWA):**
+   * Rebuild `docs/index.html` as a React app (e.g., Vite + React), keeping the existing look and features.
+   * Make it an installable **Progressive Web App**: add a `manifest.json` (name, icons, `display: standalone`) and a service worker (e.g., `vite-plugin-pwa`) so it can be added to your phone's home screen and run like a standalone app, with offline caching.
+   * Deploy the built output to the same host (e.g., GitHub Pages from `docs/`, or Firebase Hosting).
+6. **Update the Frontend (React components):**
    * Add a Sign-In / Sign-Out screen.
    * Add a "Settings / Weekly Focus" panel to edit `memory`.
    * Add an "End of Workout Feedback" text box that submits the log and triggers Gemini to generate the next session.
    * Map Gemini's returned exercises back to `docs/workouts.json` and local SVGs in `docs/images/in_use/`.
-6. **Import Your Backup:** Run a one-time import in the app (or via script) to load your backed-up phone JSON into your new Firestore profile.
+7. **Import Your Backup:** Run a one-time import in the app (or via script) to load your backed-up phone JSON into your new Firestore profile.
 
 ---
 
 ## Phase 5: Future Enhancements (Optional)
+* Add push notifications / workout reminders via the PWA.
 * Scrape additional exercises if you find gaps in `docs/workouts.json`.
 * Add a progress chart view for key lifts (weight/reps over time).
 * Add a "Fallback / Offline" button to shuffle a workout locally if you are offline or hit your 1/min limit.
